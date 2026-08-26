@@ -1,4 +1,4 @@
-import { LayoutDashboard, Search, TrendingUp, UploadCloud } from 'lucide-react'
+import { BarChart3, LayoutDashboard, Search, TrendingUp, UploadCloud } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { PAYMENT_SYSTEM_META } from '../lib/paymentSystemMeta'
@@ -79,6 +79,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NavLink to="/trends" className={utilLinkClass}>
             <TrendingUp size={15} strokeWidth={2} aria-hidden="true" />
             Trends
+          </NavLink>
+          <NavLink to="/analytics" className={utilLinkClass}>
+            <BarChart3 size={15} strokeWidth={2} aria-hidden="true" />
+            Analytics
           </NavLink>
           <NavLink to="/upload" className={utilLinkClass}>
             <UploadCloud size={15} strokeWidth={2} aria-hidden="true" />

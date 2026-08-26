@@ -13,6 +13,8 @@ const EntityDrilldown = lazy(() =>
 const Trends = lazy(() => import('./pages/Trends').then((m) => ({ default: m.Trends })))
 // Upload pulls in the xlsx parsing library, which is large and only needed here.
 const Upload = lazy(() => import('./pages/Upload').then((m) => ({ default: m.Upload })))
+// Analytics pulls in @mui/x-charts + @mui/material + emotion, only needed here.
+const Analytics = lazy(() => import('./pages/Analytics').then((m) => ({ default: m.Analytics })))
 
 function App() {
   if (!isSupabaseConfigured) return <SetupNeeded />
@@ -26,6 +28,7 @@ function App() {
             <Route path="/system/:id" element={<SystemDetail />} />
             <Route path="/entity" element={<EntityDrilldown />} />
             <Route path="/trends" element={<Trends />} />
+            <Route path="/analytics" element={<Analytics />} />
             <Route path="/upload" element={<Upload />} />
           </Routes>
         </Suspense>
