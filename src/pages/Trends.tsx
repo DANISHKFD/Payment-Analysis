@@ -1,38 +1,25 @@
 import { useState } from 'react'
-import { TrendChart, type TrendSeries } from '../components/TrendChart'
-import { fetchPaymentSystemTotals } from '../lib/api'
+import { TrendChart } from '../components/TrendChart'
 import type { Metric } from '../lib/analytics'
+import { momDelta } from '../lib/analytics'
+import { fetchPaymentSystemTotals } from '../lib/api'
+import { formatCompact } from '../lib/format'
+import { PAYMENT_SYSTEM_META } from '../lib/paymentSystemMeta'
 import { PAYMENT_SYSTEMS, type PaymentSystem } from '../lib/types'
 import { useAsync } from '../lib/useAsync'
-
-const SERIES_COLORS: Record<PaymentSystem, string> = {
-  UPI: 'var(--series-1)',
-  IMPS: 'var(--series-2)',
-  NETC: 'var(--series-3)',
-  NFS: 'var(--series-4)',
-  AePS: 'var(--series-5)',
-  CTS: 'var(--series-6)',
-}
 
 export function Trends() {
   const [metric, setMetric] = useState<Metric>('volume')
   const { data: totals, loading } = useAsync(() => fetchPaymentSystemTotals(), [])
 
   const months = totals ? [...new Set(totals.map((t) => t.monthLabel))].sort() : []
-  const chartData = months.map((monthLabel) => {
-    const row: Record<string, number | string> = { monthLabel }
-    for (const sys of PAYMENT_SYSTEMS) {
-      const match = totals?.find((t) => t.monthLabel === monthLabel && t.paymentSystem === sys)
-      row[sys] = match ? match[metric] : 0
-    }
-    return row
-  })
 
-  const series: TrendSeries[] = PAYMENT_SYSTEMS.map((sys) => ({
-    key: sys,
-    label: sys,
-    color: SERIES_COLORS[sys],
-  }))
+  function seriesFor(sys: PaymentSystem) {
+    return months.map((monthLabel) => {
+      const match = totals?.find((t) => t.monthLabel === monthLabel && t.paymentSystem === sys)
+      return { monthLabel, [sys]: match ? match[metric] : 0 }
+    })
+  }
 
   return (
     <div className="space-y-6">
@@ -48,7 +35,7 @@ export function Trends() {
               type="button"
               onClick={() => setMetric(m)}
               aria-pressed={metric === m}
-              className={`rounded px-3 py-1.5 capitalize transition-colors ${
+              className={`rounded px-3 py-1.5 capitalize transition-colors duration-150 ${
                 metric === m ? 'bg-plane text-ink' : 'text-ink-muted hover:text-ink-secondary'
               }`}
             >
@@ -59,18 +46,72 @@ export function Trends() {
       </div>
 
       {loading || !totals ? (
-        <div className="h-80 animate-pulse rounded-lg border border-hairline bg-surface" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-56 animate-pulse rounded-lg border border-hairline bg-surface" />
+          ))}
+        </div>
       ) : months.length === 0 ? (
         <p className="text-ink-secondary">No data uploaded yet.</p>
       ) : (
-        <div className="rounded-lg border border-hairline bg-surface p-4">
+        <>
           {months.length < 2 ? (
-            <p className="mb-3 text-sm text-ink-muted">
-              Only one month uploaded so far — trends will fill in as more months are added.
+            <p className="rounded-md border border-hairline bg-surface px-4 py-3 text-sm text-ink-muted">
+              Only one month uploaded so far — each chart will fill in as more months are added.
             </p>
           ) : null}
-          <TrendChart data={chartData} series={series} />
-        </div>
+
+          <p className="text-xs text-ink-muted">
+            Each system gets its own scale: UPI's volume runs orders of magnitude above NETC's, so a
+            single shared axis would flatten the smaller systems into an invisible line.
+          </p>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {PAYMENT_SYSTEMS.map((sys) => {
+              const meta = PAYMENT_SYSTEM_META[sys]
+              const Icon = meta.icon
+              const data = seriesFor(sys)
+              const latest = totals.find((t) => t.monthLabel === months.at(-1) && t.paymentSystem === sys)
+              const previous =
+                months.length >= 2
+                  ? totals.find((t) => t.monthLabel === months.at(-2) && t.paymentSystem === sys)
+                  : undefined
+              const delta = momDelta(latest?.[metric] ?? 0, previous?.[metric])
+              const deltaGood = delta ? delta.absolute >= 0 : null
+
+              return (
+                <div key={sys} className="rounded-lg border border-hairline bg-surface p-4">
+                  <div className="mb-2 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Icon size={16} strokeWidth={2} style={{ color: meta.color }} aria-hidden="true" />
+                      <h2 className="text-sm font-semibold text-ink">{sys}</h2>
+                    </div>
+                    <div className="text-right">
+                      <p className="tabular-nums text-sm font-medium text-ink">
+                        {formatCompact(latest?.[metric] ?? 0)}
+                      </p>
+                      {delta ? (
+                        <p
+                          className="text-xs"
+                          style={{ color: deltaGood ? 'var(--delta-good)' : 'var(--delta-bad)' }}
+                        >
+                          {delta.absolute >= 0 ? '+' : ''}
+                          {delta.pct.toFixed(1)}%
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                  <TrendChart
+                    data={data}
+                    series={[{ key: sys, label: sys, color: meta.color }]}
+                    height={160}
+                    compact
+                  />
+                </div>
+              )
+            })}
+          </div>
+        </>
       )}
     </div>
   )

@@ -69,28 +69,6 @@ export async function fetchEntityTotals(
   }))
 }
 
-export async function fetchEntityAcrossSystems(
-  monthLabel: string,
-  entityName: string,
-): Promise<EntityTotal[]> {
-  const { data, error } = await supabase
-    .from('entity_totals')
-    .select('upload_id, month_label, payment_system, entity_name, total_volume, total_value')
-    .eq('month_label', monthLabel)
-    .eq('entity_name', entityName)
-
-  if (error) throw error
-
-  return (data ?? []).map((r) => ({
-    uploadId: r.upload_id,
-    monthLabel: r.month_label,
-    paymentSystem: r.payment_system as PaymentSystem,
-    entityName: r.entity_name,
-    volume: Number(r.total_volume),
-    value: Number(r.total_value),
-  }))
-}
-
 export async function fetchDistinctEntityNames(monthLabel: string): Promise<string[]> {
   const { data, error } = await supabase
     .from('entity_totals')

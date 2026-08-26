@@ -11,26 +11,30 @@ interface TrendChartProps {
   data: Record<string, number | string>[]
   series: TrendSeries[]
   xKey?: string
+  height?: number
+  /** Smaller dots/labels for grid-of-small-multiples use. */
+  compact?: boolean
 }
 
-export function TrendChart({ data, series, xKey = 'monthLabel' }: TrendChartProps) {
+export function TrendChart({ data, series, xKey = 'monthLabel', height = 320, compact = false }: TrendChartProps) {
   return (
-    <div style={{ height: 320 }}>
+    <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 16, bottom: 4, left: 4 }}>
+        <LineChart data={data} margin={{ top: 8, right: compact ? 8 : 16, bottom: 4, left: 4 }}>
           <CartesianGrid vertical={false} stroke="var(--gridline)" />
           <XAxis
             dataKey={xKey}
-            tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
+            tick={{ fill: 'var(--text-muted)', fontSize: compact ? 10 : 11 }}
             axisLine={{ stroke: 'var(--baseline)' }}
             tickLine={false}
+            minTickGap={compact ? 24 : 8}
           />
           <YAxis
             tickFormatter={(v) => formatCompact(v)}
-            tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
+            tick={{ fill: 'var(--text-muted)', fontSize: compact ? 10 : 11 }}
             axisLine={false}
             tickLine={false}
-            width={48}
+            width={compact ? 40 : 48}
           />
           <Tooltip
             cursor={{ stroke: 'var(--baseline)', strokeWidth: 1 }}
@@ -73,8 +77,8 @@ export function TrendChart({ data, series, xKey = 'monthLabel' }: TrendChartProp
               name={s.label}
               stroke={s.color}
               strokeWidth={2}
-              dot={{ r: 4, fill: s.color, strokeWidth: 2, stroke: 'var(--surface-1)' }}
-              activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface-1)' }}
+              dot={{ r: compact ? 3 : 4, fill: s.color, strokeWidth: 2, stroke: 'var(--surface-1)' }}
+              activeDot={{ r: compact ? 4 : 5, strokeWidth: 2, stroke: 'var(--surface-1)' }}
             />
           ))}
         </LineChart>

@@ -5,6 +5,8 @@ import { ChartTooltip } from './ChartTooltip'
 export interface RankedBarDatum {
   entityName: string
   value: number
+  /** Explicit per-bar color, e.g. for a fixed set of categorical identities rather than a homogeneous ranking. */
+  color?: string
 }
 
 interface RankedBarChartProps {
@@ -39,7 +41,7 @@ export function RankedBarChart({ data, metricLabel, highlightEntity }: RankedBar
                     {
                       label: metricLabel,
                       value: formatNumber(Number(payload[0].value), 2),
-                      color: 'var(--series-1)',
+                      color: payload[0].payload.color ?? 'var(--series-1)',
                     },
                   ]}
                   title={String(payload[0].payload.entityName)}
@@ -52,9 +54,8 @@ export function RankedBarChart({ data, metricLabel, highlightEntity }: RankedBar
               <Cell
                 key={d.entityName}
                 fill={
-                  !highlightEntity || d.entityName === highlightEntity
-                    ? 'var(--series-1)'
-                    : 'var(--baseline)'
+                  d.color ??
+                  (!highlightEntity || d.entityName === highlightEntity ? 'var(--series-1)' : 'var(--baseline)')
                 }
               />
             ))}

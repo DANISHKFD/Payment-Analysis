@@ -2,13 +2,14 @@ import { Link } from 'react-router-dom'
 import { EntityTable } from '../components/EntityTable'
 import { MarketShareChart } from '../components/MarketShareChart'
 import { RankedBarChart } from '../components/RankedBarChart'
+import { StatTile } from '../components/StatTile'
 import { momDelta, rankByMetric } from '../lib/analytics'
 import { fetchEntityTotals, fetchPaymentSystemTotals } from '../lib/api'
 import { formatNumber } from '../lib/format'
 import { useMonthContext } from '../lib/MonthContext'
+import { PAYMENT_SYSTEM_META } from '../lib/paymentSystemMeta'
 import { PAYMENT_SYSTEMS } from '../lib/types'
 import { useAsync } from '../lib/useAsync'
-import { StatTile } from '../components/StatTile'
 
 export function Overview() {
   const { selectedMonth, months } = useMonthContext()
@@ -29,6 +30,14 @@ export function Overview() {
 
   const previousMonth = months.length >= 2 ? months.at(-2)?.monthLabel : undefined
 
+  const volumeBySystem = allTotals
+    ? PAYMENT_SYSTEMS.map((sys) => ({
+        entityName: sys,
+        value: allTotals.find((t) => t.monthLabel === selectedMonth && t.paymentSystem === sys)?.volume ?? 0,
+        color: PAYMENT_SYSTEM_META[sys].color,
+      })).sort((a, b) => b.value - a.value)
+    : []
+
   return (
     <div className="space-y-8">
       <div>
@@ -42,25 +51,44 @@ export function Overview() {
               <div key={i} className="h-32 animate-pulse rounded-lg border border-hairline bg-surface" />
             ))
           : PAYMENT_SYSTEMS.map((sys) => {
+              const meta = PAYMENT_SYSTEM_META[sys]
               const current = allTotals.find((t) => t.monthLabel === selectedMonth && t.paymentSystem === sys)
               const previous = previousMonth
                 ? allTotals.find((t) => t.monthLabel === previousMonth && t.paymentSystem === sys)
                 : undefined
+              const history = allTotals
+                .filter((t) => t.paymentSystem === sys && t.monthLabel <= selectedMonth)
+                .sort((a, b) => a.monthLabel.localeCompare(b.monthLabel))
+                .map((t) => t.volume)
+
               return (
-                <Link key={sys} to={`/system/${sys}`}>
+                <Link key={sys} to={`/system/${sys}`} className="block">
                   <StatTile
                     label={sys}
                     value={current?.volume ?? 0}
                     unit="Lakh"
                     delta={momDelta(current?.volume ?? 0, previous?.volume)}
-                    secondaryLabel={
-                      current ? `₹${formatNumber(current.value, 0)} Cr value` : 'No data'
-                    }
+                    accentColor={meta.color}
+                    icon={meta.icon}
+                    trend={history}
+                    secondaryLabel={current ? `₹${formatNumber(current.value, 0)} Cr value` : 'No data'}
+                    interactive
                   />
                 </Link>
               )
             })}
       </section>
+
+      {allTotals && volumeBySystem.some((s) => s.value > 0) ? (
+        <section className="rounded-lg border border-hairline bg-surface p-4">
+          <h2 className="mb-1 text-sm font-medium text-ink-secondary">Volume by payment system</h2>
+          <p className="mb-3 text-xs text-ink-muted">
+            Transaction volume (Lakh) is not directly comparable across systems — a UPI transaction and a
+            cheque clearance measure different things — but relative scale still tells a story.
+          </p>
+          <RankedBarChart data={volumeBySystem} metricLabel="Volume (Lakh)" />
+        </section>
+      ) : null}
 
       <section aria-label="UPI top entities">
         <h2 className="mb-3 text-lg font-semibold text-ink">Top entities — UPI, by remitter+beneficiary volume</h2>

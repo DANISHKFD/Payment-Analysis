@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { momDelta, pairByCategory, rankByMetric, topNWithOther, withMarketShare } from './analytics'
+import {
+  biggestMovers,
+  entityStanding,
+  momDelta,
+  pairByCategory,
+  rankByMetric,
+  topNWithOther,
+  withMarketShare,
+} from './analytics'
 
 interface Row {
   entityName: string
@@ -89,6 +97,57 @@ describe('pairByCategory', () => {
   it('uses the requested metric', () => {
     const result = pairByCategory(metricRows, 'issuer', 'acquirer', 'value')
     expect(result.find((r) => r.entityName === 'A')?.a).toBe(150)
+  })
+})
+
+describe('entityStanding', () => {
+  it('reports rank (1-indexed), share of the system total, and totalEntities', () => {
+    const standing = entityStanding(rows, 'B')
+    expect(standing.rank).toBe(2) // A=50, B=30, C=20 -> B is 2nd by volume
+    expect(standing.volume).toBe(30)
+    expect(standing.sharePct).toBeCloseTo(30, 5) // 30 / (50+30+20) * 100
+    expect(standing.totalEntities).toBe(3)
+  })
+
+  it('returns a null rank and zero share when the entity is absent', () => {
+    const standing = entityStanding(rows, 'Nonexistent Bank')
+    expect(standing.rank).toBeNull()
+    expect(standing.volume).toBe(0)
+    expect(standing.sharePct).toBe(0)
+  })
+})
+
+describe('biggestMovers', () => {
+  const current: Row[] = [
+    { entityName: 'A', volume: 120, value: 1200 },
+    { entityName: 'B', volume: 80, value: 800 },
+    { entityName: 'C', volume: 10, value: 100 },
+    { entityName: 'D', volume: 5, value: 50 }, // no previous data, should be excluded
+  ]
+  const previous: Row[] = [
+    { entityName: 'A', volume: 100, value: 1000 }, // +20%
+    { entityName: 'B', volume: 100, value: 1000 }, // -20%
+    { entityName: 'C', volume: 10, value: 100 }, // 0%
+  ]
+
+  it('finds the biggest percentage gainer and loser among entities present in both months', () => {
+    const { gainer, loser } = biggestMovers(current, previous)
+    expect(gainer?.entityName).toBe('A')
+    expect(gainer?.delta.pct).toBeCloseTo(20, 5)
+    expect(loser?.entityName).toBe('B')
+    expect(loser?.delta.pct).toBeCloseTo(-20, 5)
+  })
+
+  it('excludes entities with no previous-month data', () => {
+    const { gainer, loser } = biggestMovers(current, previous)
+    expect(gainer?.entityName).not.toBe('D')
+    expect(loser?.entityName).not.toBe('D')
+  })
+
+  it('returns nulls when there is no overlap between months', () => {
+    const result = biggestMovers([{ entityName: 'X', volume: 1, value: 1 }], [])
+    expect(result.gainer).toBeNull()
+    expect(result.loser).toBeNull()
   })
 })
 

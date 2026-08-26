@@ -38,6 +38,30 @@ export function topNWithOther<T extends HasMetrics>(rows: T[], metric: Metric, n
   return [...top, other]
 }
 
+export interface EntitySystemStanding {
+  volume: number
+  value: number
+  rank: number | null
+  totalEntities: number
+  sharePct: number
+}
+
+/** Where one entity stands within a single system's full entity list: rank, share of total volume. */
+export function entityStanding<T extends HasMetrics>(entities: T[], targetName: string): EntitySystemStanding {
+  const ranked = rankByMetric(entities, 'volume')
+  const idx = ranked.findIndex((e) => e.entityName === targetName)
+  const totalVolume = entities.reduce((sum, e) => sum + e.volume, 0)
+  const row = idx >= 0 ? ranked[idx] : undefined
+
+  return {
+    volume: row?.volume ?? 0,
+    value: row?.value ?? 0,
+    rank: idx >= 0 ? idx + 1 : null,
+    totalEntities: entities.length,
+    sharePct: row && totalVolume > 0 ? (row.volume / totalVolume) * 100 : 0,
+  }
+}
+
 interface CategoryRow {
   entityName: string
   category: string
@@ -84,4 +108,33 @@ export function momDelta(current: number, previous: number | undefined): Delta |
   if (previous === undefined || previous === 0) return null
   const absolute = current - previous
   return { absolute, pct: (absolute / previous) * 100 }
+}
+
+export interface Mover {
+  entityName: string
+  delta: Delta
+}
+
+/**
+ * Biggest percentage gainer and loser by volume, among entities present in
+ * both months. Entities with no prior-month figure are excluded (momDelta
+ * can't express a from-nothing change as a percentage).
+ */
+export function biggestMovers<T extends HasMetrics>(
+  current: T[],
+  previous: T[],
+): { gainer: Mover | null; loser: Mover | null } {
+  const previousByName = new Map(previous.map((p) => [p.entityName, p.volume]))
+  const movers: Mover[] = []
+
+  for (const c of current) {
+    const delta = momDelta(c.volume, previousByName.get(c.entityName))
+    if (delta) movers.push({ entityName: c.entityName, delta })
+  }
+
+  if (movers.length === 0) return { gainer: null, loser: null }
+
+  const gainer = movers.reduce((a, b) => (b.delta.pct > a.delta.pct ? b : a))
+  const loser = movers.reduce((a, b) => (b.delta.pct < a.delta.pct ? b : a))
+  return { gainer, loser }
 }
