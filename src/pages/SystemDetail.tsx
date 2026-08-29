@@ -1,11 +1,20 @@
 import { ArrowDownRight, ArrowUpRight, PieChart } from 'lucide-react'
 import { Navigate, useParams } from 'react-router-dom'
 import { EntityTable } from '../components/EntityTable'
+import { GrowthBarChart } from '../components/GrowthBarChart'
 import { MarketShareChart } from '../components/MarketShareChart'
 import { RoleComparisonChart } from '../components/RoleComparisonChart'
 import { StatTile } from '../components/StatTile'
-import { biggestMovers, pairByCategory, rankByMetric, withMarketShare, type CategoryPair } from '../lib/analytics'
-import { fetchEntityMetrics, fetchEntityTotals } from '../lib/api'
+import { TrendChart } from '../components/TrendChart'
+import {
+  biggestMovers,
+  momGrowthSeries,
+  pairByCategory,
+  rankByMetric,
+  withMarketShare,
+  type CategoryPair,
+} from '../lib/analytics'
+import { fetchEntityMetrics, fetchEntityTotals, fetchPaymentSystemTotals } from '../lib/api'
 import { useMonthContext } from '../lib/MonthContext'
 import { PAYMENT_SYSTEM_META } from '../lib/paymentSystemMeta'
 import { PAYMENT_SYSTEMS, type PaymentSystem } from '../lib/types'
@@ -65,6 +74,7 @@ export function SystemDetail() {
     () => (selectedMonth && isValidSystem ? fetchEntityMetrics(selectedMonth, system) : Promise.resolve(null)),
     [selectedMonth, system, isValidSystem],
   )
+  const { data: allTotals } = useAsync(() => fetchPaymentSystemTotals(), [])
 
   if (!isValidSystem) return <Navigate to="/" replace />
   if (!selectedMonth) return <p className="text-ink-secondary">No data uploaded yet.</p>
@@ -72,6 +82,16 @@ export function SystemDetail() {
   const meta = PAYMENT_SYSTEM_META[system]
   const [labelA, labelB] = CATEGORY_LABELS[system]
   const [keyA, keyB] = CATEGORY_KEYS[system]
+
+  const monthlySeries = allTotals
+    ? [...new Set(allTotals.map((t) => t.monthLabel))]
+        .sort()
+        .map((monthLabel) => ({
+          monthLabel,
+          volume: allTotals.find((t) => t.monthLabel === monthLabel && t.paymentSystem === system)?.volume ?? 0,
+        }))
+    : []
+  const growthData = momGrowthSeries(monthlySeries.map((m) => ({ monthLabel: m.monthLabel, value: m.volume })))
 
   const roleData = metrics ? topByTotal(pairByCategory(metrics, keyA, keyB, 'volume'), 12) : []
   const top3Pct = totals
@@ -142,6 +162,29 @@ export function SystemDetail() {
                 </>
               ) : (
                 <p className="mt-2 text-sm text-ink-muted">Needs 2+ months of data</p>
+              )}
+            </div>
+          </section>
+
+          <section className="grid gap-6 lg:grid-cols-2">
+            <div className="rounded-lg border border-hairline bg-surface p-4">
+              <h2 className="mb-3 text-sm font-medium text-ink-secondary">Monthly volume</h2>
+              {monthlySeries.length < 2 ? (
+                <p className="mb-3 text-xs text-ink-muted">Needs 2+ months of data.</p>
+              ) : null}
+              <TrendChart
+                data={monthlySeries.map((m) => ({ monthLabel: m.monthLabel, [system]: m.volume }))}
+                series={[{ key: system, label: system, color: meta.color }]}
+                height={200}
+                compact
+              />
+            </div>
+            <div className="rounded-lg border border-hairline bg-surface p-4">
+              <h2 className="mb-3 text-sm font-medium text-ink-secondary">Month-over-month growth</h2>
+              {growthData.length > 0 ? (
+                <GrowthBarChart data={growthData} height={200} />
+              ) : (
+                <p className="text-xs text-ink-muted">Needs 2+ months of data.</p>
               )}
             </div>
           </section>
