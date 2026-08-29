@@ -1,108 +1,154 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @import 'tailwindcss';
 
 /*
- * Design tokens per the dataviz skill's validated reference palette
- * (references/palette.md). Light values on :root, dark values applied
- * both via prefers-color-scheme and an explicit [data-theme="dark"]
- * toggle so a manual theme choice always wins over the OS setting.
+ * shadcn/ui's standard "neutral" theme (oklch values verbatim from
+ * ui.shadcn.com/docs/theming, including its published chart-1..5 palette,
+ * extended by 3 analogous hues to cover 6 payment systems + 2 extra chart
+ * series). --primary/--accent are genuinely monochrome per shadcn's own
+ * default — color is reserved for the --series-* chart/identity tokens and
+ * --delta-bad (shadcn's destructive red), not for generic UI chrome.
+ * Light values on :root, dark values applied both via prefers-color-scheme
+ * and an explicit [data-theme="dark"] toggle so a manual choice wins.
  */
 :root {
   color-scheme: light;
 
-  --surface-1: #fcfcfb;
-  --page-plane: #f9f9f7;
-  --text-primary: #0b0b0b;
-  --text-secondary: #52514e;
-  --text-muted: #898781;
-  --gridline: #e1e0d9;
-  --baseline: #c3c2b7;
-  --border-hairline: rgba(11, 11, 11, 0.1);
-  --delta-good: #006300;
-  --delta-bad: #d03b3b;
+  --surface-1: oklch(1 0 0);
+  --page-plane: oklch(0.97 0 0);
+  --text-primary: oklch(0.145 0 0);
+  --text-secondary: oklch(0.32 0 0);
+  --text-muted: oklch(0.556 0 0);
+  --gridline: oklch(0.922 0 0);
+  --baseline: oklch(0.85 0 0);
+  --border-hairline: oklch(0 0 0 / 10%);
+  --delta-good: oklch(0.52 0.14 150);
+  --delta-bad: oklch(0.577 0.245 27.325);
 
-  --status-good: #0ca30c;
-  --status-warning: #fab219;
-  --status-serious: #ec835a;
-  --status-critical: #d03b3b;
+  --status-good: oklch(0.52 0.14 150);
+  --status-warning: oklch(0.75 0.15 85);
+  --status-serious: oklch(0.65 0.2 40);
+  --status-critical: oklch(0.577 0.245 27.325);
 
-  --series-1: #2a78d6; /* blue */
-  --series-2: #eb6834; /* orange */
-  --series-3: #1baf7a; /* aqua */
-  --series-4: #eda100; /* yellow */
-  --series-5: #e87ba4; /* magenta */
-  --series-6: #008300; /* green */
-  --series-7: #4a3aa7; /* violet */
-  --series-8: #e34948; /* red */
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
 
-  --seq-100: #cde2fb;
-  --seq-200: #9ec5f4;
-  --seq-300: #6da7ec;
-  --seq-400: #3987e5;
-  --seq-500: #256abf;
-  --seq-600: #184f95;
-  --seq-700: #0d366b;
+  --series-1: oklch(0.646 0.222 41.116); /* UPI — chart-1 */
+  --series-2: oklch(0.6 0.118 184.704); /* IMPS — chart-2 */
+  --series-3: oklch(0.398 0.07 227.392); /* NETC — chart-3 */
+  --series-4: oklch(0.828 0.189 84.429); /* NFS — chart-4 */
+  --series-5: oklch(0.769 0.188 70.08); /* AePS — chart-5 */
+  --series-6: oklch(0.55 0.2 300); /* CTS — extended violet */
+  --series-7: oklch(0.6 0.2 350); /* extra — rose */
+  --series-8: oklch(0.577 0.245 27.325); /* extra — destructive */
 
-  --diverge-cold: #2a78d6;
-  --diverge-warm: #e34948;
-  --diverge-mid: #f0efec;
+  --seq-100: oklch(0.93 0.03 184.7);
+  --seq-200: oklch(0.82 0.06 184.7);
+  --seq-300: oklch(0.71 0.09 184.7);
+  --seq-400: oklch(0.6 0.118 184.704);
+  --seq-500: oklch(0.49 0.1 184.7);
+  --seq-600: oklch(0.38 0.08 184.7);
+  --seq-700: oklch(0.27 0.06 184.7);
+
+  --diverge-cold: oklch(0.398 0.07 227.392);
+  --diverge-warm: oklch(0.577 0.245 27.325);
+  --diverge-mid: oklch(0.922 0 0);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --surface-1: #1a1a19;
-    --page-plane: #0d0d0d;
-    --text-primary: #ffffff;
-    --text-secondary: #c3c2b7;
-    --text-muted: #898781;
-    --gridline: #2c2c2a;
-    --baseline: #383835;
-    --border-hairline: rgba(255, 255, 255, 0.1);
-    --delta-good: #0ca30c;
-    --delta-bad: #e66767;
+    --surface-1: oklch(0.205 0 0);
+    --page-plane: oklch(0.145 0 0);
+    --text-primary: oklch(0.985 0 0);
+    --text-secondary: oklch(0.87 0 0);
+    --text-muted: oklch(0.708 0 0);
+    --gridline: oklch(1 0 0 / 10%);
+    --baseline: oklch(1 0 0 / 20%);
+    --border-hairline: oklch(1 0 0 / 10%);
+    --delta-good: oklch(0.72 0.15 150);
+    --delta-bad: oklch(0.704 0.191 22.216);
 
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --series-3: #199e70;
-    --series-4: #c98500;
-    --series-5: #d55181;
-    --series-6: #008300;
-    --series-7: #9085e9;
-    --series-8: #e66767;
+    --status-good: oklch(0.72 0.15 150);
+    --status-warning: oklch(0.8 0.15 85);
+    --status-serious: oklch(0.7 0.18 40);
+    --status-critical: oklch(0.704 0.191 22.216);
 
-    --diverge-cold: #3987e5;
-    --diverge-warm: #e66767;
-    --diverge-mid: #383835;
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+
+    --series-1: oklch(0.488 0.243 264.376);
+    --series-2: oklch(0.696 0.17 162.48);
+    --series-3: oklch(0.769 0.188 70.08);
+    --series-4: oklch(0.627 0.265 303.9);
+    --series-5: oklch(0.645 0.246 16.439);
+    --series-6: oklch(0.75 0.15 185);
+    --series-7: oklch(0.75 0.18 350);
+    --series-8: oklch(0.704 0.191 22.216);
+
+    --seq-100: oklch(0.27 0.06 184.7);
+    --seq-200: oklch(0.38 0.08 184.7);
+    --seq-300: oklch(0.49 0.1 184.7);
+    --seq-400: oklch(0.6 0.118 184.704);
+    --seq-500: oklch(0.71 0.09 184.7);
+    --seq-600: oklch(0.82 0.06 184.7);
+    --seq-700: oklch(0.93 0.03 184.7);
+
+    --diverge-cold: oklch(0.6 0.118 184.704);
+    --diverge-warm: oklch(0.704 0.191 22.216);
+    --diverge-mid: oklch(0.269 0 0);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --surface-1: #1a1a19;
-  --page-plane: #0d0d0d;
-  --text-primary: #ffffff;
-  --text-secondary: #c3c2b7;
-  --text-muted: #898781;
-  --gridline: #2c2c2a;
-  --baseline: #383835;
-  --border-hairline: rgba(255, 255, 255, 0.1);
-  --delta-good: #0ca30c;
-  --delta-bad: #e66767;
+  --surface-1: oklch(0.205 0 0);
+  --page-plane: oklch(0.145 0 0);
+  --text-primary: oklch(0.985 0 0);
+  --text-secondary: oklch(0.87 0 0);
+  --text-muted: oklch(0.708 0 0);
+  --gridline: oklch(1 0 0 / 10%);
+  --baseline: oklch(1 0 0 / 20%);
+  --border-hairline: oklch(1 0 0 / 10%);
+  --delta-good: oklch(0.72 0.15 150);
+  --delta-bad: oklch(0.704 0.191 22.216);
 
-  --series-1: #3987e5;
-  --series-2: #d95926;
-  --series-3: #199e70;
-  --series-4: #c98500;
-  --series-5: #d55181;
-  --series-6: #008300;
-  --series-7: #9085e9;
-  --series-8: #e66767;
+  --status-good: oklch(0.72 0.15 150);
+  --status-warning: oklch(0.8 0.15 85);
+  --status-serious: oklch(0.7 0.18 40);
+  --status-critical: oklch(0.704 0.191 22.216);
 
-  --diverge-cold: #3987e5;
-  --diverge-warm: #e66767;
-  --diverge-mid: #383835;
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+
+  --series-1: oklch(0.488 0.243 264.376);
+  --series-2: oklch(0.696 0.17 162.48);
+  --series-3: oklch(0.769 0.188 70.08);
+  --series-4: oklch(0.627 0.265 303.9);
+  --series-5: oklch(0.645 0.246 16.439);
+  --series-6: oklch(0.75 0.15 185);
+  --series-7: oklch(0.75 0.18 350);
+  --series-8: oklch(0.704 0.191 22.216);
+
+  --seq-100: oklch(0.27 0.06 184.7);
+  --seq-200: oklch(0.38 0.08 184.7);
+  --seq-300: oklch(0.49 0.1 184.7);
+  --seq-400: oklch(0.6 0.118 184.704);
+  --seq-500: oklch(0.71 0.09 184.7);
+  --seq-600: oklch(0.82 0.06 184.7);
+  --seq-700: oklch(0.93 0.03 184.7);
+
+  --diverge-cold: oklch(0.6 0.118 184.704);
+  --diverge-warm: oklch(0.704 0.191 22.216);
+  --diverge-mid: oklch(0.269 0 0);
 }
 
 @theme inline {
@@ -122,6 +168,11 @@
   --color-status-serious: var(--status-serious);
   --color-status-critical: var(--status-critical);
 
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
   --color-series-3: var(--series-3);
@@ -131,8 +182,13 @@
   --color-series-7: var(--series-7);
   --color-series-8: var(--series-8);
 
+  /* Body/UI — an institutional sans (designed for a corporate identity,
+     not a default). Display — a characterful serif used with restraint
+     for headings and the biggest figures. Mono — passbook/ticker figures. */
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', sans-serif;
+    'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
 }
 
 body {
@@ -143,4 +199,5 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
 }

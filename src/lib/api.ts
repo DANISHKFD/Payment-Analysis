@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import type {
   EntityMetricRow,
@@ -103,6 +104,23 @@ export async function fetchEntityMetrics(
     volume: Number(r.volume),
     value: Number(r.value),
   }))
+}
+
+/**
+ * Checks a password against the upload function's own check, without
+ * actually uploading anything. Sends only `password` — the function
+ * validates it before looking at `monthLabel`/`rows`, so a 401 means wrong
+ * password and the expected 400 ("monthLabel and rows required") means it
+ * was accepted. No separate verification endpoint needed.
+ */
+export async function verifyAdminPassword(password: string): Promise<boolean> {
+  const { error } = await supabase.functions.invoke('upload-month', { body: { password } })
+  if (!error) return true
+  if (error instanceof FunctionsHttpError) {
+    if (error.context.status === 401) return false
+    if (error.context.status === 400) return true
+  }
+  throw error
 }
 
 export interface UploadMonthResult {

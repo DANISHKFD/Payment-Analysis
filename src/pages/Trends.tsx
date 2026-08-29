@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { GrowthBarChart } from '../components/GrowthBarChart'
 import { TrendChart } from '../components/TrendChart'
 import type { Metric } from '../lib/analytics'
-import { momDelta } from '../lib/analytics'
+import { momDelta, momGrowthSeries } from '../lib/analytics'
 import { fetchPaymentSystemTotals } from '../lib/api'
 import { formatCompact } from '../lib/format'
 import { PAYMENT_SYSTEM_META } from '../lib/paymentSystemMeta'
@@ -25,7 +26,7 @@ export function Trends() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-ink">Trends</h1>
+          <h1 className="font-display text-2xl font-semibold text-ink">Trends</h1>
           <p className="text-sm text-ink-secondary">Volume and value over time, by payment system</p>
         </div>
         <div className="flex rounded-md border border-hairline p-0.5 text-xs">
@@ -71,6 +72,7 @@ export function Trends() {
               const meta = PAYMENT_SYSTEM_META[sys]
               const Icon = meta.icon
               const data = seriesFor(sys)
+              const growthData = momGrowthSeries(data.map((d) => ({ monthLabel: d.monthLabel, value: Number(d[sys]) })))
               const latest = totals.find((t) => t.monthLabel === months.at(-1) && t.paymentSystem === sys)
               const previous =
                 months.length >= 2
@@ -107,6 +109,12 @@ export function Trends() {
                     height={160}
                     compact
                   />
+                  <p className="mt-3 mb-1 text-xs font-medium text-ink-secondary">Month-over-month growth</p>
+                  {growthData.length > 0 ? (
+                    <GrowthBarChart data={growthData} height={120} compact />
+                  ) : (
+                    <p className="text-xs text-ink-muted">Needs 2+ months of data.</p>
+                  )}
                 </div>
               )
             })}

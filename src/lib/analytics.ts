@@ -110,6 +110,24 @@ export function momDelta(current: number, previous: number | undefined): Delta |
   return { absolute, pct: (absolute / previous) * 100 }
 }
 
+export interface GrowthPoint {
+  monthLabel: string
+  pct: number
+}
+
+/**
+ * Month-over-month % change for each month after the first (which has no
+ * prior month to compare against, and is dropped rather than shown as 0).
+ */
+export function momGrowthSeries(values: { monthLabel: string; value: number }[]): GrowthPoint[] {
+  const points: GrowthPoint[] = []
+  for (let i = 1; i < values.length; i++) {
+    const delta = momDelta(values[i].value, values[i - 1].value)
+    if (delta) points.push({ monthLabel: values[i].monthLabel, pct: delta.pct })
+  }
+  return points
+}
+
 export interface Mover {
   entityName: string
   delta: Delta

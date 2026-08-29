@@ -54,7 +54,7 @@ export function EntityDrilldown() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-ink">Entity drilldown</h1>
+        <h1 className="font-display text-2xl font-semibold text-ink">Entity drilldown</h1>
         <p className="text-sm text-ink-secondary">{selectedMonth}</p>
       </div>
 
@@ -70,7 +70,7 @@ export function EntityDrilldown() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search for a bank or entity…"
-          className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted transition-shadow focus:outline-none focus:ring-2 focus:ring-series-1"
+          className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted transition-shadow focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <datalist id="entity-options">
           {(entityNames ?? []).map((name) => (
@@ -79,7 +79,7 @@ export function EntityDrilldown() {
         </datalist>
         <button
           type="submit"
-          className="rounded-md bg-series-1 px-4 py-2 text-sm font-medium text-white transition-transform duration-150 hover:opacity-90 active:scale-95"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform duration-150 hover:opacity-90 active:scale-95"
         >
           View
         </button>

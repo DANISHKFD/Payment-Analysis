@@ -10,7 +10,7 @@ export function MonthSelector() {
     <select
       value={selectedMonth ?? ''}
       onChange={(e) => setSelectedMonth(e.target.value)}
-      className="rounded-md border border-hairline bg-surface px-2 py-1.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-series-1"
+      className="min-h-9 rounded-md border border-hairline bg-surface px-2 py-1.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary [@media(pointer:coarse)]:min-h-11"
     >
       {[...months].reverse().map((m) => (
         <option key={m.id} value={m.monthLabel}>

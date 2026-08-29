@@ -39,7 +39,7 @@ export function Analytics() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink">Analytics</h1>
+          <h1 className="font-display text-2xl font-semibold text-ink">Analytics</h1>
           <p className="text-sm text-ink-secondary">
             Built with MUI X Charts — {selectedMonth ?? 'no data uploaded yet'}
           </p>
@@ -86,7 +86,7 @@ export function Analytics() {
                 <select
                   value={system}
                   onChange={(e) => setSystem(e.target.value as PaymentSystem)}
-                  className="rounded-md border border-hairline bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-series-1"
+                  className="rounded-md border border-hairline bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   {PAYMENT_SYSTEMS.map((sys) => (
                     <option key={sys} value={sys}>

@@ -70,7 +70,7 @@ export function EntityTable({ rows, volumeLabel = 'Volume (Lakh)', valueLabel = 
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search entity…"
-          className="w-full max-w-xs rounded-md border border-hairline bg-transparent px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-series-1"
+          className="w-full max-w-xs rounded-md border border-hairline bg-transparent px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
       <div className="max-h-[32rem] overflow-auto">

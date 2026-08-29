@@ -86,8 +86,8 @@ export function SystemDetail() {
       <div className="flex items-center gap-3">
         <meta.icon size={22} strokeWidth={2} style={{ color: meta.color }} aria-hidden="true" />
         <div>
-          <h1 className="text-xl font-semibold text-ink">
-            {system} <span className="font-normal text-ink-muted">— {meta.fullName}</span>
+          <h1 className="font-display text-2xl font-semibold text-ink">
+            {system} <span className="font-sans text-base font-normal text-ink-muted">— {meta.fullName}</span>
           </h1>
           <p className="text-sm text-ink-secondary">{meta.description}</p>
         </div>

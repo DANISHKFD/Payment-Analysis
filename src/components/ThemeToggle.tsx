@@ -17,7 +17,7 @@ export function ThemeToggle() {
           type="button"
           onClick={() => setChoice(opt.value)}
           aria-pressed={choice === opt.value}
-          className={`rounded px-2 py-1 transition-colors ${
+          className={`min-h-8 rounded px-2 py-1 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             choice === opt.value ? 'bg-plane text-ink' : 'text-ink-muted hover:text-ink-secondary'
           }`}
         >

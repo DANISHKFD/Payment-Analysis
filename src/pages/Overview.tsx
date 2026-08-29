@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { EntityTable } from '../components/EntityTable'
 import { MarketShareChart } from '../components/MarketShareChart'
+import { RailBoard } from '../components/RailBoard'
 import { RankedBarChart } from '../components/RankedBarChart'
 import { StatTile } from '../components/StatTile'
 import { momDelta, rankByMetric } from '../lib/analytics'
@@ -22,7 +23,7 @@ export function Overview() {
   if (!selectedMonth) {
     return (
       <p className="text-ink-secondary">
-        No data uploaded yet. Head to <Link to="/upload" className="text-series-1 underline">Upload</Link>{' '}
+        No data uploaded yet. Head to <Link to="/upload" className="text-primary underline">Upload</Link>{' '}
         to add the first month.
       </p>
     )
@@ -32,16 +33,17 @@ export function Overview() {
 
   const volumeBySystem = allTotals
     ? PAYMENT_SYSTEMS.map((sys) => ({
-        entityName: sys,
+        system: sys,
         value: allTotals.find((t) => t.monthLabel === selectedMonth && t.paymentSystem === sys)?.volume ?? 0,
         color: PAYMENT_SYSTEM_META[sys].color,
+        icon: PAYMENT_SYSTEM_META[sys].icon,
       })).sort((a, b) => b.value - a.value)
     : []
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-semibold text-ink">Overview</h1>
+        <h1 className="font-display text-2xl font-semibold text-ink">Overview</h1>
         <p className="text-sm text-ink-secondary">{selectedMonth}</p>
       </div>
 
@@ -80,13 +82,13 @@ export function Overview() {
       </section>
 
       {allTotals && volumeBySystem.some((s) => s.value > 0) ? (
-        <section className="rounded-lg border border-hairline bg-surface p-4">
-          <h2 className="mb-1 text-sm font-medium text-ink-secondary">Volume by payment system</h2>
+        <section aria-label="Volume by payment system">
+          <h2 className="mb-1 text-sm font-medium text-ink-secondary">The rails, this month</h2>
           <p className="mb-3 text-xs text-ink-muted">
-            Transaction volume (Lakh) is not directly comparable across systems — a UPI transaction and a
-            cheque clearance measure different things — but relative scale still tells a story.
+            Six rails, six different jobs — a UPI transfer and a cheque clearance aren't directly comparable,
+            but relative scale still tells a story about where the money moves.
           </p>
-          <RankedBarChart data={volumeBySystem} metricLabel="Volume (Lakh)" />
+          <RailBoard data={volumeBySystem} unit="Lakh" />
         </section>
       ) : null}
 
